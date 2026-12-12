@@ -21,7 +21,7 @@
 #
 #################################################################################################
 
-from typing import Optional
+from typing import Dict, Optional
 
 import torch
 
@@ -39,12 +39,20 @@ def is_cpu(device: torch.device) -> bool:
 
 
 def get_device_cc(device: Optional[torch.device] = None) -> int:
-    if (
-        torch.cuda.is_available()
-        and torch.version.cuda
-        and (device is None or is_cuda(device))
-    ):
-        major, minor = torch.cuda.get_device_capability(device)
-        return major * 10 + minor
+    device = device or torch.device("cuda")
+    if not is_cuda(device):
+        return 0
 
-    return 0
+    index = torch.cuda.current_device() if device.index is None else device.index
+    return _cuda_device_cc(index)
+
+
+_CUDA_DEVICE_CC: Dict[int, int] = {}
+
+
+def _cuda_device_cc(index: int) -> int:
+    if index not in _CUDA_DEVICE_CC:
+        major, minor = torch.cuda.get_device_capability(index)
+        _CUDA_DEVICE_CC[index] = major * 10 + minor
+
+    return _CUDA_DEVICE_CC[index]
