@@ -233,20 +233,39 @@ def cutlass_blackwell_fmha(
 
     scale = scale or query.shape[-1] ** -0.5
 
-    output, lse = CutlassBlackwellFmhaAutogradFn.apply(
-        query,
-        key,
-        value,
-        is_causal,
-        scale,
-        forward_config,
-        backward_config,
-        run_persistent_kernel,
-        cumulative_seqlen_Q,
-        cumulative_seqlen_KV,
-        max_seqlen_Q,
-        max_seqlen_KV,
+    requires_grad = torch.is_grad_enabled() and (
+        query.requires_grad or key.requires_grad or value.requires_grad
     )
+
+    if requires_grad:
+        output, lse = CutlassBlackwellFmhaAutogradFn.apply(
+            query,
+            key,
+            value,
+            is_causal,
+            scale,
+            forward_config,
+            backward_config,
+            run_persistent_kernel,
+            cumulative_seqlen_Q,
+            cumulative_seqlen_KV,
+            max_seqlen_Q,
+            max_seqlen_KV,
+        )
+    else:
+        output, lse = blackwell_fmha_forward(
+            query,
+            key,
+            value,
+            is_causal,
+            scale,
+            *forward_config,
+            run_persistent_kernel,
+            cumulative_seqlen_Q,
+            cumulative_seqlen_KV,
+            max_seqlen_Q,
+            max_seqlen_KV,
+        )
 
     if return_lse:
         return output, lse
