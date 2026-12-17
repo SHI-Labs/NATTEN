@@ -27,17 +27,18 @@ from torch import Tensor
 
 from natten.attn_merge import merge_attentions
 from natten.backends import (
+    check_fmha_backend,
     choose_backend,
     choose_fmha_backend,
-    cutlass_blackwell_fmha,
     cutlass_blackwell_fna_generic,
-    cutlass_fmha,
     cutlass_fna_generic,
-    cutlass_hopper_fmha,
     cutlass_hopper_fna_generic,
-    flex_fmha,
     flex_fna_generic,
 )
+from natten.backends.blackwell_fmha import run_cutlass_blackwell_fmha
+from natten.backends.flex import run_flex_fmha
+from natten.backends.fmha import run_cutlass_fmha
+from natten.backends.hopper_fmha import run_cutlass_hopper_fmha
 from natten.types import (
     CausalArg1DTypeOrDed,
     CausalArg2DTypeOrDed,
@@ -261,17 +262,28 @@ def attention(
 
     kernel_schedule = check_kernel_schedule(kernel_schedule)
 
-    backend = backend or choose_fmha_backend(
-        query,
-        key,
-        value,
-        is_causal=is_causal,
-        is_varlen=is_varlen,
-        torch_compile=torch_compile,
-    )
+    if not backend:
+        backend = choose_fmha_backend(
+            query,
+            key,
+            value,
+            is_causal=is_causal,
+            is_varlen=is_varlen,
+            torch_compile=torch_compile,
+        )
+    else:
+        check_fmha_backend(
+            backend,
+            query,
+            key,
+            value,
+            is_causal=is_causal,
+            is_varlen=is_varlen,
+            torch_compile=torch_compile,
+        )
 
     if backend == "blackwell-fmha":
-        return cutlass_blackwell_fmha(
+        return run_cutlass_blackwell_fmha(
             query=query,
             key=key,
             value=value,
@@ -290,7 +302,7 @@ def attention(
         )
 
     if backend == "hopper-fmha":
-        return cutlass_hopper_fmha(
+        return run_cutlass_hopper_fmha(
             query=query,
             key=key,
             value=value,
@@ -309,7 +321,7 @@ def attention(
         )
 
     elif backend == "cutlass-fmha":
-        return cutlass_fmha(
+        return run_cutlass_fmha(
             query=query,
             key=key,
             value=value,
@@ -329,7 +341,7 @@ def attention(
         )
 
     elif backend == "flex-fmha":
-        return flex_fmha(
+        return run_flex_fmha(
             query=query,
             key=key,
             value=value,
