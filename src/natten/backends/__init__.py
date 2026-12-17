@@ -153,6 +153,57 @@ def choose_fmha_backend(
     )
 
 
+def check_fmha_backend(
+    backend: str,
+    query: Tensor,
+    key: Tensor,
+    value: Tensor,
+    is_causal: bool,
+    is_varlen: bool,
+    torch_compile: bool,
+) -> None:
+    if backend == "blackwell-fmha":
+        can_run_cutlass_blackwell_fmha(
+            query,
+            key,
+            value,
+            is_causal=is_causal,
+            is_varlen=is_varlen,
+            raise_error=True,
+        )
+
+    elif backend == "hopper-fmha":
+        can_run_cutlass_hopper_fmha(
+            query,
+            key,
+            value,
+            is_causal=is_causal,
+            is_varlen=is_varlen,
+            raise_error=True,
+        )
+
+    elif backend == "cutlass-fmha":
+        can_run_cutlass_fmha(
+            query,
+            key,
+            value,
+            is_causal=is_causal,
+            is_varlen=is_varlen,
+            raise_error=True,
+        )
+
+    elif backend == "flex-fmha":
+        can_run_flex_attention(
+            query,
+            key,
+            value,
+            is_causal=is_causal,
+            is_varlen=is_varlen,
+            torch_compile=torch_compile,
+            raise_error=True,
+        )
+
+
 def get_compatible_backends(
     query: Tensor, key: Tensor, value: Tensor, torch_compile: bool
 ) -> List[str]:

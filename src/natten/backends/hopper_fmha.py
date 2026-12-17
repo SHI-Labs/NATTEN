@@ -214,6 +214,44 @@ def cutlass_hopper_fmha(
         query, key, value, is_causal=is_causal, is_varlen=is_varlen, raise_error=True
     )
 
+    return run_cutlass_hopper_fmha(
+        query=query,
+        key=key,
+        value=value,
+        is_causal=is_causal,
+        scale=scale,
+        q_tile_size=q_tile_size,
+        kv_tile_size=kv_tile_size,
+        kernel_schedule=kernel_schedule,
+        backward_q_tile_size=backward_q_tile_size,
+        backward_kv_tile_size=backward_kv_tile_size,
+        return_lse=return_lse,
+        cumulative_seqlen_Q=cumulative_seqlen_Q,
+        cumulative_seqlen_KV=cumulative_seqlen_KV,
+        max_seqlen_Q=max_seqlen_Q,
+        max_seqlen_KV=max_seqlen_KV,
+    )
+
+
+def run_cutlass_hopper_fmha(
+    query: Tensor,
+    key: Tensor,
+    value: Tensor,
+    is_causal: bool = False,
+    scale: Optional[float] = None,
+    q_tile_size: Optional[int] = None,
+    kv_tile_size: Optional[int] = None,
+    kernel_schedule: Optional[KernelSchedule] = None,
+    backward_q_tile_size: Optional[int] = None,
+    backward_kv_tile_size: Optional[int] = None,
+    return_lse: bool = False,
+    # varlen parameters
+    cumulative_seqlen_Q: Optional[Tensor] = None,
+    cumulative_seqlen_KV: Optional[Tensor] = None,
+    max_seqlen_Q: int = 0,
+    max_seqlen_KV: int = 0,
+) -> Union[Tensor, Tuple[Tensor, Tensor]]:
+
     forward_config = check_cutlass_hopper_fmha_forward_config(
         input_tensor=query,
         q_tile_size=q_tile_size,
