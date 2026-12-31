@@ -331,7 +331,7 @@ def autogen_kernel_instantitations(
 
         subprocess.check_call(
             [
-                "python",
+                sys.executable,
                 script_path,
                 "--num-splits",
                 str(NUM_SPLITS_POLICY[cat]),
