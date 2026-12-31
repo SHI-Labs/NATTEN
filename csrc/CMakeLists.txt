@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.20 FATAL_ERROR)
 project(natten LANGUAGES CXX CUDA)
 
 find_package(CUDAToolkit 12.0 REQUIRED)
-set(CXX_STD "17" CACHE STRING "C++ standard")
+set(CXX_STD "20" CACHE STRING "C++ standard")
 
 
 if(NOT DEFINED PYTHON_PATH)
@@ -69,7 +69,7 @@ if(${NATTEN_IS_WINDOWS})
 endif()
 
 set(CMAKE_C_FLAGS    "${CMAKE_C_FLAGS}")
-set(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -std=c++17")
+set(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -std=c++20")
 set(CMAKE_CUDA_FLAGS "-Xcompiler -Wall -ldl")
 
 set(CMAKE_C_FLAGS_DEBUG    "${CMAKE_C_FLAGS_DEBUG}    -Wall -O0")
